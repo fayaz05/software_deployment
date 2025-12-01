@@ -33,6 +33,9 @@ jobs:
           key: ${{ secrets.SSH_KEY }}
           source: "app.zip"
           target: "/srv/mewo/"
+          # TAMBAHKAN ATAU PASTIKAN BARIS INI ADA:
+          overwrite: true  # Memastikan hanya mengunggah file mentah
+          
       #4. Eksekusi Deployment via SSH (atomic release + systemd)
       - name: Deploy via SSH (atomic release + systemd)
         uses: appleboy/ssh-action@v1.1.0
@@ -42,11 +45,11 @@ jobs:
           key: ${{ secrets.SSH_KEY }}
           script: |
             set -euo pipefail
-            cd /srv/mewo # <--- Ganti /srv/hello
+            cd /srv/mewo
             # Buat folder release unik berdasarkan waktu
             ts="$(date -u +%Y-%m-%dT%H-%M-%SZ)"
             mkdir -p "releases/$ts"
-            # Unzip aplikasi
+            # Unzip aplikasi DARI FILE app.zip DI ROOT /srv/mewo
             unzip -o app.zip -d "releases/$ts"
             # Install dependencies (production only)
             cd "releases/$ts"
